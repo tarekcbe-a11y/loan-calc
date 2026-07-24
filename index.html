@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة القروض - جروب عملاء البنوك المصرية</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f0f0f0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background-color: #0a1f44; padding: 20px; border-radius: 20px; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 2px solid #d4af37; }
+        h1 { text-align: center; color: #d4af37; font-size: 1.5em; }
+        h2 { text-align: center; color: #fff; font-size: 1.2em; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #d4af37; color: #0a1f44; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .summary { margin-top: 20px; padding: 15px; background: #fff; color: #0a1f44; border-radius: 10px; font-weight: bold; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; background: #fff; color: #000; font-size: 0.85em; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #0a1f44; color: #d4af37; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>جروب عملاء البنوك المصرية</h1>
+    <h2>حاسبة القروض - إعداد أ/ طارق متولى</h2>
+    
+    <input type="number" id="principal" placeholder="قيمة القرض (ج.م)">
+    <input type="number" id="interest" placeholder="سعر الفائدة السنوي (٪)">
+    <input type="number" id="years" placeholder="مدة القرض (بالسنوات)">
+    
+    <button onclick="generateTable()">عرض النتائج والجدول</button>
+    
+    <div id="summary" class="summary" style="display:none;"></div>
+    <div id="tableContainer"></div>
+</div>
+
+<script>
+    function generateTable() {
+        const p = parseFloat(document.getElementById('principal').value);
+        const annualRate = parseFloat(document.getElementById('interest').value) / 100;
+        const months = parseFloat(document.getElementById('years').value) * 12;
+        const monthlyRate = annualRate / 12;
+
+        if (p > 0 && months > 0) {
+            const monthlyPayment = (p * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+            const totalPaid = monthlyPayment * months;
+            const totalInterest = totalPaid - p;
+            
+            // عرض الملخص المالي
+            const summaryDiv = document.getElementById('summary');
+            summaryDiv.style.display = "block";
+            summaryDiv.innerHTML = `
+                <div>إجمالي المبلغ المدفوع: ${totalPaid.toFixed(2)} ج.م</div>
+                <div>إجمالي الفوائد المستحقة: ${totalInterest.toFixed(2)} ج.م</div>
+            `;
+
+            // عرض الجدول
+            let balance = p;
+            let html = `<table><tr><th>م</th><th>القسط</th><th>الفائدة</th><th>أصل القرض</th><th>الرصيد المتبقي</th></tr>`;
+            for (let i = 1; i <= months; i++) {
+                let interest = balance * monthlyRate;
+                let principalPaid = monthlyPayment - interest;
+                balance -= principalPaid;
+                html += `<tr><td>${i}</td><td>${monthlyPayment.toFixed(2)}</td><td>${interest.toFixed(2)}</td><td>${principalPaid.toFixed(2)}</td><td>${Math.abs(balance).toFixed(2)}</td></tr>`;
+            }
+            html += `</table>`;
+            document.getElementById('tableContainer').innerHTML = html;
+        } else {
+            alert("يرجى إدخال بيانات صحيحة");
+        }
+    }
+</script>
+
+</body>
+</html>
